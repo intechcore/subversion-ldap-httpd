@@ -80,7 +80,7 @@ echo "[2/$TOTAL] Required Apache modules enabled"
 MODULES_OUTPUT=$(docker run --rm ${PLATFORM:+--platform "$PLATFORM"} --entrypoint "" "$IMAGE" apache2ctl -M 2>&1) || true
 ALL_FOUND=true
 for mod in dav_module dav_svn_module ldap_module authnz_ldap_module; do
-    if ! echo "$MODULES_OUTPUT" | grep -q "$mod"; then
+    if ! grep -q "$mod" <<< "$MODULES_OUTPUT"; then
         ALL_FOUND=false
         fail "Module $mod not found"
     fi
@@ -218,7 +218,7 @@ echo "[7/$TOTAL] SVNListParentPath listing"
 HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -u alice:password-alice "$BASE_URL/alpha-project/")
 if [[ "$HTTP_CODE" = "200" ]]; then
     BODY=$(curl -s -u alice:password-alice "$BASE_URL/alpha-project/")
-    if echo "$BODY" | grep -q "src"; then
+    if grep -q "src" <<< "$BODY"; then
         pass "SVNListParentPath shows repositories (found 'src')"
     else
         fail "SVNListParentPath listing missing expected repos"
@@ -269,7 +269,7 @@ fi
 echo "[11/$TOTAL] svn list"
 LIST_OUTPUT=$(dsvn list --username alice --password password-alice \
     "$INTERNAL_URL/alpha-project/src" 2>&1)
-if echo "$LIST_OUTPUT" | grep -q "testfile.txt"; then
+if grep -q "testfile.txt" <<< "$LIST_OUTPUT"; then
     pass "svn list shows committed file"
 else
     fail "svn list does not show testfile.txt"
@@ -279,7 +279,7 @@ fi
 echo "[12/$TOTAL] svn info"
 INFO_OUTPUT=$(dsvn info --username alice --password password-alice \
     "$INTERNAL_URL/alpha-project/src" 2>&1)
-if echo "$INFO_OUTPUT" | grep -q "Revision:"; then
+if grep -q "Revision:" <<< "$INFO_OUTPUT"; then
     pass "svn info returns revision info"
 else
     fail "svn info did not return expected data"
@@ -351,11 +351,11 @@ fi
 echo "[17/$TOTAL] Multi-repo isolation"
 # Verify bob can access beta-project listing and alpha-project content is not there
 BETA_LISTING=$(curl -s -u bob:password-bob "$BASE_URL/beta-project/" 2>&1)
-if echo "$BETA_LISTING" | grep -q "docs"; then
+if grep -q "docs" <<< "$BETA_LISTING"; then
     # Verify beta-project/docs repo has no alpha-project content
     BETA_DOCS=$(dsvn list --username bob --password password-bob \
         "$INTERNAL_URL/beta-project/docs" 2>&1) || BETA_DOCS=""
-    if echo "$BETA_DOCS" | grep -q "testfile.txt"; then
+    if grep -q "testfile.txt" <<< "$BETA_DOCS"; then
         fail "alpha-project content leaked into beta-project"
     else
         pass "Repos are isolated (beta-project has no alpha-project content)"
