@@ -31,7 +31,8 @@ echo "Packages of the running server: $(echo "$packages" | paste -sd' ' -)" >&2
 
 # A failed download must fail the check, not look like "no updates".
 apt-get update -qq --error-on=any > /dev/null
-# The simulation installs nothing. "Inst <package> [<installed>] (<candidate> ...)".
+# The simulation installs nothing. It follows the full-upgrade of the Dockerfile.
+# "Inst <package> [<installed>] (<candidate> ...)".
 apt-get -s dist-upgrade |
     awk 'NR == FNR { watched[$1] = 1; next }
         $1 == "Inst" && ($2 in watched) && $3 ~ /^\[/ {

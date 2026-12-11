@@ -8,9 +8,11 @@ LABEL org.opencontainers.image.title="subversion-ldap-httpd" \
       org.opencontainers.image.vendor="Intechcore GmbH" \
       org.opencontainers.image.authors="Sergey Grigoriev <s.grigoriev@intechcore.com>"
 
+# full-upgrade also takes updates that need a new dependency. The rebuild
+# checks with the same plan, so a release always installs what it reported.
 # hadolint ignore=DL3008
 RUN apt-get update && \
-    apt-get upgrade -y && \
+    apt-get full-upgrade -y && \
     apt-get install -y --no-install-recommends \
         vim \
         mc \
