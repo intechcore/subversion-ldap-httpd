@@ -52,6 +52,9 @@ All notable changes to this image are recorded here. The format is loosely based
   ten packages with them. Edit mounted files on the host instead of in the container.
 
 ### Fixed
+- A release moves `latest` and the version tag only after it signed the image. Before, a failed
+  signing left them on an image without provenance and without a GitHub release, as in
+  `1.14.5-23`.
 - `docker stop` stops Apache gracefully. Before, the shell of `apache2ctl` stayed PID 1 and
   ignored the stop signal, so docker killed the container after the grace time. `apache2ctl` now
   execs Apache, also when a compose file overrides the entrypoint with a shell that runs

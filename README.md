@@ -84,8 +84,9 @@ Checks image structure (modules, non-root user, healthcheck, svn binary), then s
 Releases are automatic, see [Automatic Releases](#automatic-releases). To release by hand, run the
 **Release** workflow (`workflow_dispatch`). It builds and tests the image on amd64 and
 arm64, each on its own job, pushes exactly the tested images, reads
-the Subversion version from the image, and pushes `<version>-<n>`, `<version>` and `latest` to
-ghcr.io. `<n>` counts the builds for one Subversion version.
+the Subversion version from the image, and pushes `<version>-<n>` to ghcr.io. It signs that
+image, then moves `<version>` and `latest` to it. `<n>` counts the builds for one Subversion
+version.
 
 The release notes are written for people, not copied from the git log. They start with the
 rebuild reason or the Subversion update, then the `CHANGELOG.md` entries added since the previous
