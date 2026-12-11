@@ -89,7 +89,7 @@ ghcr.io. `<n>` counts the builds for one Subversion version.
 
 The release notes are written for people, not copied from the git log. They start with the
 rebuild reason or the Subversion update, then the `CHANGELOG.md` entries added since the previous
-release. A table lists Subversion and the base image with its digest. The commits follow in a
+release. A table lists Subversion, Apache HTTPD and the base image with its digest. The commits follow in a
 collapsed block. `.github/scripts/release-notes.sh` writes them.
 
 Pull requests and pushes to `main` run `ci.yml`: lint (ShellCheck, Hadolint, actionlint, zizmor,
@@ -118,10 +118,11 @@ gh attestation verify oci://ghcr.io/intechcore/subversion-ldap-httpd@sha256:<pla
 
 Every input change on `main` releases by itself. The image builds on `debian:trixie-slim` and installs Subversion and Apache with apt, so it pins no Subversion version of its own. Renovate updates the base digest when Debian rebuilds the tag. Debian also ships security fixes as package updates, which change no file in git.
 
-The `Rebuild` workflow checks the published `latest` image. It runs every Monday, and on each push to `main` that changes the `Dockerfile`. It releases the next build (`1.14.5-1 → 1.14.5-2`) in these cases:
+The `Rebuild` workflow checks the published `latest` image. It runs every night, and on each push to `main` that changes the `Dockerfile`. It releases the next build (`1.14.5-1 → 1.14.5-2`) in these cases:
 
 - The base image digest pinned in `FROM` differs from the `org.opencontainers.image.base.digest` label of the published image. A merged Renovate update releases without a manual step.
 - Trivy finds fixable CRITICAL or HIGH vulnerabilities in Debian packages of the published image. A binary copied or downloaded in changes only with a new pinned version, which Renovate brings as an input change.
+- apt has a newer version of a package of the running server: `apache2ctl`, httpd, the enabled modules and the libraries they link, such as `libssl3t64` or `libldap2`. Debian also ships fixes without a CVE that Trivy rates. Tools that serve no request, such as `svnadmin` or `python3`, do not count. `.github/scripts/runtime-package-updates.sh` lists the packages.
 - The `Dockerfile` changed since the commit in the `org.opencontainers.image.revision` label of the published image.
 
 One check and release runs at a time, so a burst of pushes never publishes the same change twice. A new Subversion from Debian gets the first build of its version, `-1`.

@@ -15,9 +15,14 @@ All notable changes to this image are recorded here. The format is loosely based
   in the lint job.
 - Build provenance and SBOM attestations for every release, checked with `gh attestation verify`. OpenSSF Scorecard workflow and README badges. arm64 builds and tests run on native runners instead of QEMU.
 - `SECURITY.md`, `CONTRIBUTING.md` and `.editorconfig`.
+- The rebuild releases when apt has a newer version of a package of the running server:
+  `apache2ctl`, httpd, the enabled modules and the libraries they link. Before, an Apache update
+  without a CRITICAL or HIGH CVE waited for the next base image.
+- The release notes list the Apache HTTPD version next to Subversion.
 - OCI labels: title, source, documentation, licenses, vendor, authors, revision and created.
 
 ### Changed
+- The rebuild check runs every night instead of every Monday.
 - The weekly rebuild releases for vulnerabilities in Debian packages only, which a rebuild
   upgrades. A binary copied or downloaded in changes only with a new pinned version, which
   Renovate brings as an input change. Before, its findings released an unchanged image on every
