@@ -1,0 +1,3 @@
+Inst apache2-bin [2.4.71-1~deb13u1] (2.4.72-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Inst python3 [3.13.5-1] (3.13.5-2 Debian:13.3/stable [amd64])
+Conf apache2-bin (2.4.72-1~deb13u1 Debian-Security:13/stable-security [amd64])

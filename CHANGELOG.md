@@ -11,6 +11,9 @@ All notable changes to this image are recorded here. The format is loosely based
   `ghcr.io/intechcore/openldap` and lets an LDAP user in, a wrong password gets 401. Until now the
   tests only checked that the LDAP modules were enabled.
 - A test that python-ldap imports.
+- Tests of the rebuild check `runtime-package-updates.sh` on the built image: which packages it
+  watches, that it reports only upgrades of those, and that a failed `apt-get update` fails it.
+  A stub stands in for apt-get.
 - `tests/contract.sh`: every feature and configuration path in the README must have a test. Runs
   in the lint job.
 - Build provenance and SBOM attestations for every release, checked with `gh attestation verify`. OpenSSF Scorecard workflow and README badges. arm64 builds and tests run on native runners instead of QEMU.
