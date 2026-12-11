@@ -12,8 +12,6 @@ LABEL org.opencontainers.image.title="subversion-ldap-httpd" \
 RUN apt-get update && \
     apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
-        vim \
-        mc \
         subversion \
         apache2 \
         libapache2-mod-svn \

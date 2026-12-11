@@ -42,6 +42,10 @@ All notable changes to this image are recorded here. The format is loosely based
 - `SECURITY.md`, `CONTRIBUTING.md` and `.editorconfig` follow the shared templates. The changelog
   keeps one Unreleased section; older per-release sections moved below.
 
+### Removed
+- `vim` and `mc` are no longer in the image. Nothing in the image uses them, and they brought
+  ten packages with them. Edit mounted files on the host instead of in the container.
+
 ### Fixed
 - `docker stop` stops Apache gracefully. Before, the shell of `apache2ctl` stayed PID 1 and
   ignored the stop signal, so docker killed the container after the grace time. `apache2ctl` now
