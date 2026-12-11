@@ -18,7 +18,7 @@ CONTAINER="svn-integration-test"
 INTERNAL_URL="http://localhost:8080"
 PASS=0
 FAIL=0
-TOTAL=23
+TOTAL=26
 
 cleanup() {
     echo ""
@@ -133,6 +133,53 @@ if docker run --rm ${PLATFORM:+--platform "$PLATFORM"} --entrypoint "" "$IMAGE" 
     pass "svn $SVN_VER is installed"
 else
     fail "svn binary not found"
+fi
+
+# --- Tests 24-26: the rebuild check of the runtime packages ---
+# .github/scripts/runtime-package-updates.sh runs in the image. A stub
+# apt-get stands in for the network, so the output is known.
+check_packages() {
+    docker run --rm ${PLATFORM:+--platform "$PLATFORM"} --user 0 --entrypoint "" \
+        -v "$SCRIPT_DIR/../../.github/scripts:/scripts:ro" \
+        -v "$SCRIPT_DIR/fixtures/apt:/stub:ro" \
+        -e PATH=/stub:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+        "$@" "$IMAGE" /scripts/runtime-package-updates.sh
+}
+
+echo "[24/$TOTAL] Rebuild check watches the packages of the running server"
+if OUT=$(check_packages -e APT_PLAN=plan-none 2>"$SCRIPT_DIR/.packages.err"); then
+    WATCHED=" $(sed -n 's/^Packages of the running server: //p' "$SCRIPT_DIR/.packages.err") "
+    MISSING=""
+    for pkg in apache2 apache2-bin libapache2-mod-svn libsvn1 libldap2 libssl3t64; do
+        [[ "$WATCHED" == *" $pkg "* ]] || MISSING="$MISSING $pkg"
+    done
+    EXTRA=""
+    for pkg in subversion python3 python3-ldap; do
+        [[ "$WATCHED" != *" $pkg "* ]] || EXTRA="$EXTRA $pkg"
+    done
+    if [[ -z "$MISSING" && -z "$EXTRA" && -z "$OUT" ]]; then
+        pass "watches httpd, its modules and libraries, reports nothing without updates"
+    else
+        fail "missing:${MISSING:- none}, extra:${EXTRA:- none}, output: ${OUT:-none}"
+    fi
+else
+    fail "the check failed: $(cat "$SCRIPT_DIR/.packages.err")"
+fi
+rm -f "$SCRIPT_DIR/.packages.err"
+
+echo "[25/$TOTAL] Rebuild check reports only upgrades of watched packages"
+OUT=$(check_packages -e APT_PLAN=plan-updates 2>/dev/null || echo "exit $?")
+if [[ "$OUT" = "apache2-bin 2.4.71-1~deb13u1 -> 2.4.72-1~deb13u1" ]]; then
+    pass "reports apache2-bin, skips python3, which serves no request"
+else
+    fail "unexpected output: $OUT"
+fi
+
+echo "[26/$TOTAL] Rebuild check fails when apt cannot update"
+if check_packages -e APT_UPDATE_FAILS=1 > /dev/null 2>&1; then
+    fail "a failed apt-get update looked like no updates"
+else
+    pass "a failed apt-get update fails the check"
 fi
 
 # --- Test 23: docker stop ends Apache gracefully ---
