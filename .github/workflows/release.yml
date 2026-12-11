@@ -149,8 +149,8 @@ jobs:
           echo "$DIGEST" > build/digest
           cp sbom.spdx.json build/sbom.spdx.json
 
-      # The Subversion version comes from the image itself.
-      - name: Record the version
+      # The Subversion and Apache versions come from the image itself.
+      - name: Record the versions
         env:
           ARCH: ${{ matrix.arch }}
         run: |
@@ -158,6 +158,10 @@ jobs:
             svn --version --quiet)
           echo "Subversion $version"
           echo "$version" > build/version
+          httpd=$(docker run --rm --platform "linux/$ARCH" --entrypoint "" subversion-ldap-httpd:test \
+            dpkg-query -W -f '${Version}' apache2-bin)
+          echo "Apache HTTPD $httpd"
+          echo "$httpd" > build/httpd-version
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -274,6 +278,7 @@ jobs:
             sed -n -E 's/^ *tag: (v[^ ]+)$/\1/p' | sort -V | tail -1)
           PREV_TAG="$PREV_TAG" PRODUCT=Subversion .github/scripts/release-notes.sh \
             "Subversion=${VERSION}" \
+            "Apache HTTPD=$(cat builds/build-amd64/httpd-version)" \
             "Base image=${BASE_IMAGE#docker.io/library/}" \
             "Base image digest=${BASE_DIGEST}" > release_notes.md
           cat release_notes.md
