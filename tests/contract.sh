@@ -31,20 +31,32 @@ check() {
     fi
 }
 
-feature_tested() { grep -rqF -- "# Contract: $feature" "$ROOT/tests/integration"; }
-path_used() { grep -qF -- "$prefix" "$COMPOSE"; }
+[[ -r $README ]] || { echo "Cannot read $README" >&2; exit 1; }
+
+# The text after "# Contract: " of every contract comment, one per line.
+contracts=$( (grep -rhoE -- '# Contract: .*' "$ROOT/tests/integration" || true) | sed 's/^# Contract: //; s/[[:space:]]*$//')
+
+feature_tested() { grep -qxF -- "$feature" <<< "$contracts"; }
+path_used() { [[ -n $prefix ]] && grep -qF -- "$prefix" "$COMPOSE"; }
+
+features=$(section Features | sed -n 's/^- //p')
+# shellcheck disable=SC2016  # backticks are literal in the sed pattern
+paths=$(section Configuration | sed -n 's/^| `\([^`]*\)` |.*/\1/p')
+if [[ -z $features || -z $paths ]]; then
+    echo "README has no items under ## Features or ## Configuration" >&2
+    exit 1
+fi
 
 while IFS= read -r feature; do
     item="feature: $feature"
     check feature_tested
-done < <(section Features | sed -n 's/^- //p')
+done <<< "$features"
 
-# shellcheck disable=SC2016 # the backticks are Markdown, not a command
 while IFS= read -r path; do
     prefix=${path%%\**}
     item="path: $path"
     check path_used
-done < <(section Configuration | sed -n 's/^| `\([^`]*\)` |.*/\1/p')
+done <<< "$paths"
 
 echo "$((total - missing)) of $total contract items covered"
 [[ $missing -eq 0 ]]

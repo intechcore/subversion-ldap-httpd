@@ -55,6 +55,13 @@ All notable changes to this image are recorded here. The format is loosely based
   ten packages with them. Edit mounted files on the host instead of in the container.
 
 ### Fixed
+- A release only publishes the head of `main`. A queued rebuild of an older commit no longer moves
+  `latest` back. A manual release from another branch no longer moves it either.
+- Only the CI run for the head of `main` updates the Trivy tracking issue. A duplicate issue is closed.
+- `runtime-package-updates.sh` fails when `ldd` cannot read a binary. Before, the gap read as "no
+  updates".
+- `tests/contract.sh` matches a contract comment as a whole line, not as a prefix. An empty
+  Features or Configuration section in the README fails the check.
 - A release moves `latest` and the version tag only after it signed the image. Before, a failed
   signing left them on an image without provenance and without a GitHub release, as in
   `1.14.5-23`.
