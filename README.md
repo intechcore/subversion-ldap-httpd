@@ -86,7 +86,8 @@ Releases are automatic, see [Automatic Releases](#automatic-releases). To releas
 arm64, each on its own job, pushes exactly the tested images, reads
 the Subversion version from the image, and pushes `<version>-<n>` to ghcr.io. It signs that
 image, then moves `<version>` and `latest` to it. `<n>` counts the builds for one Subversion
-version.
+version. A release starts only from the head of `main`; it checks this before the build. A run for an older commit ends without a
+release, with a warning.
 
 The release notes are written for people, not copied from the git log. They start with the
 rebuild reason or the Subversion update, then the `CHANGELOG.md` entries added since the previous
@@ -95,7 +96,8 @@ collapsed block. `.github/scripts/release-notes.sh` writes them.
 
 Pull requests and pushes to `main` run `ci.yml`: lint (ShellCheck, Hadolint, actionlint, zizmor,
 `trivy config`), the integration tests on amd64 and arm64, and a Trivy scan of the image.
-Trivy fails on CRITICAL findings and reports HIGH ones to a tracking issue.
+Trivy fails on CRITICAL findings and reports HIGH ones to a tracking issue. Only the run for the
+head of `main` changes the issue.
 
 ### Verify an image
 

@@ -16,17 +16,30 @@ fi
 binaries=(/usr/sbin/apache2 "${modules[@]}")
 
 # ldd lists every library a binary loads, directly or through another one.
-mapfile -t libraries < <(for binary in "${binaries[@]}"; do ldd "$binary"; done |
-    awk '$2 == "=>" && $3 ~ /^\// { print $3 }' | sort -u)
+# A binary that ldd cannot read fails the check: a gap must not look like "no updates".
+linked=""
+for binary in "${binaries[@]}"; do
+    if [[ ! -f $binary ]] || ! out=$(ldd "$binary"); then
+        echo "Cannot list the libraries of $binary" >&2
+        exit 1
+    fi
+    linked+="$out"$'\n'
+done
+mapfile -t libraries < <(awk '$2 == "=>" && $3 ~ /^\// { print $3 }' <<< "$linked" | sort -u)
 
 # dpkg knows a file by the path it installed. Since the merged /usr, a library
 # found under /lib may be known under /usr/lib only, so ask for both.
+# A file that belongs to no package is reported and counts through the
+# libraries it links.
 owner() {
-    dpkg -S "$1" 2> /dev/null || dpkg -S "$(readlink -f "$1")"
+    dpkg -S "$1" 2> /dev/null || dpkg -S "$(readlink -f "$1")" 2> /dev/null || {
+        echo "Not from a package, skipped: $1" >&2
+        return 0
+    }
 }
 packages=$(for file in /usr/sbin/apache2ctl "${binaries[@]}" "${libraries[@]}"; do
     owner "$file"
-done | cut -d: -f1 | sort -u)
+done | grep -v "^diversion by " | cut -d: -f1 | sort -u)
 echo "Packages of the running server: $(echo "$packages" | paste -sd' ' -)" >&2
 
 # A failed download must fail the check, not look like "no updates".
