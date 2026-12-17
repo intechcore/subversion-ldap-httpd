@@ -55,6 +55,7 @@ All notable changes to this image are recorded here. The format is loosely based
   ten packages with them. Edit mounted files on the host instead of in the container.
 
 ### Fixed
+- A release checks the head of `main` again after the build and publishes nothing when it moved. It creates the GitHub release before it moves `latest`, so a refused tag leaves `latest` where it was.
 - A release only publishes the head of `main`. A queued rebuild of an older commit no longer moves
   `latest` back. A manual release from another branch no longer moves it either.
 - Only the CI run for the head of `main` updates the Trivy tracking issue. A duplicate issue is closed.

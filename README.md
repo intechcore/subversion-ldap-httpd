@@ -86,7 +86,7 @@ Releases are automatic, see [Automatic Releases](#automatic-releases). To releas
 arm64, each on its own job, pushes exactly the tested images, reads
 the Subversion version from the image, and pushes `<version>-<n>` to ghcr.io. It signs that
 image, then moves `<version>` and `latest` to it. `<n>` counts the builds for one Subversion
-version. A release starts only from the head of `main`; it checks this before the build. A run for an older commit ends without a
+version. A release starts only from the head of `main`; it checks this before the build and again before it publishes. A run for an older commit ends without a
 release, with a warning.
 
 The release notes are written for people, not copied from the git log. They start with the
